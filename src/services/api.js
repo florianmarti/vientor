@@ -42,6 +42,99 @@ var _a;
 var API_BASE = ((_a = import.meta.env) === null || _a === void 0 ? void 0 : _a.VITE_API_BASE) || '/.netlify/functions';
 export var api = {
     /**
+     * POST /auth-login - Iniciar sesión
+     */
+    login: function (data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/auth-login"), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    /**
+     * POST /auth-register - Registrarse con código de invitación
+     */
+    register: function (data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/auth-register"), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    /**
+     * GET /auth-me - Obtener el usuario actual (requiere Bearer token)
+     */
+    getMe: function (token) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/auth-me"), {
+                            headers: { Authorization: "Bearer ".concat(token) },
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    /**
+     * POST /auth-logout - Cerrar sesión (requiere Bearer token)
+     */
+    logout: function (token) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/auth-logout"), {
+                            method: 'POST',
+                            headers: { Authorization: "Bearer ".concat(token) },
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    /**
+     * GET /invitations-validate?code=... - Validar un código de invitación
+     */
+    validateInvitation: function (code) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/invitations-validate?code=").concat(encodeURIComponent(code)))];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    /**
      * GET /churches - Listar todas las iglesias
      */
     getChurches: function (params) {
