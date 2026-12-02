@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FC, MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiLogOut, FiMenu, FiWind, FiX } from 'react-icons/fi';
+import { FiLogOut, FiMenu, FiX } from 'react-icons/fi';
 import { LeadModal } from './LeadModal';
 import { useAuth } from '../context/AuthContext';
 
@@ -61,10 +61,12 @@ export const Header: FC = () => {
           className="flex items-center gap-2"
           onClick={(event) => handleAnchorClick(event, '/#feed')}
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
-            <FiWind className="h-6 w-6" aria-hidden="true" />
-          </span>
-          <span className="text-xl font-bold text-indigo-600 sm:text-2xl">
+          <img
+            src="/logo.png"
+            alt="Viento Recio"
+            className="h-10 w-10 object-contain"
+          />
+          <span className="text-xl font-bold text-gray-900 sm:text-2xl">
             Viento Recio
           </span>
         </Link>
