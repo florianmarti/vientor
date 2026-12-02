@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 import { FiMenu, FiWind, FiX } from 'react-icons/fi';
+import { LeadModal } from './LeadModal';
 
 const NAV_LINKS = [
   { label: 'Feed', href: '#feed' },
@@ -13,15 +14,17 @@ const NAV_LINKS = [
  * Logo, navegación (Feed / Iglesias / Contacto), CTA de captación de
  * leads y menú móvil. Sticky y mobile-first con clases Tailwind.
  *
- * Nota: el CTA apunta por ahora a la sección de contacto. Cuando
- * exista LeadModal, debe abrir el modal en lugar de navegar.
+ * El CTA abre el LeadModal (POST /add-lead) en lugar de navegar.
  * El enlace a #iglesias aún no tiene destino: lo tendrá cuando
  * se cree ChurchesPage.
  */
 export const Header: FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [leadModalOpen, setLeadModalOpen] = useState(false);
 
   const closeMenu = () => setMobileMenuOpen(false);
+
+  const openLeadModal = () => setLeadModalOpen(true);
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
@@ -50,12 +53,13 @@ export const Header: FC = () => {
         </nav>
 
         {/* CTA escritorio */}
-        <a
-          href="#contacto"
+        <button
+          type="button"
+          onClick={openLeadModal}
           className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 md:inline-block"
         >
           Quiero conocer a Jesús
-        </a>
+        </button>
 
         {/* Botón menú móvil */}
         <button
@@ -92,15 +96,20 @@ export const Header: FC = () => {
               </li>
             ))}
           </ul>
-          <a
-            href="#contacto"
-            onClick={closeMenu}
-            className="mt-3 block rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-700"
+          <button
+            type="button"
+            onClick={() => {
+              closeMenu();
+              openLeadModal();
+            }}
+            className="mt-3 block w-full rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-700"
           >
             Quiero conocer a Jesús
-          </a>
+          </button>
         </nav>
       )}
+
+      <LeadModal isOpen={leadModalOpen} onClose={() => setLeadModalOpen(false)} />
     </header>
   );
 };
