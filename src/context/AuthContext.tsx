@@ -116,10 +116,11 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
         const data = (await api.login({ email, password })) as AuthResponse;
         return saveAuth(data);
       } catch (err) {
-        console.error('Error al iniciar sesión:', err);
+        const errorMsg = err instanceof Error ? err.message : String(err);
+        console.error('Error al iniciar sesión:', errorMsg);
         return {
           success: false,
-          error: 'No pudimos iniciar sesión. Revisa tu conexión e inténtalo de nuevo.',
+          error: errorMsg || 'No pudimos iniciar sesión. Revisa tu conexión e inténtalo de nuevo.',
         } as AuthResponse;
       }
     },
@@ -137,10 +138,11 @@ export const AuthProvider: FC<{ children: ReactNode }> = ({ children }) => {
         const response = (await api.register(data)) as AuthResponse;
         return saveAuth(response);
       } catch (err) {
-        console.error('Error al registrarse:', err);
+        const errorMsg = err instanceof Error ? err.message : String(err);
+        console.error('Error al registrarse:', errorMsg);
         return {
           success: false,
-          error: 'No pudimos completar el registro. Revisa tu conexión e inténtalo de nuevo.',
+          error: errorMsg || 'No pudimos completar el registro. Revisa tu conexión e inténtalo de nuevo.',
         } as AuthResponse;
       }
     },

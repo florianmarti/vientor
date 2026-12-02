@@ -15,6 +15,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData?.error || `HTTP ${res.status}: ${res.statusText}`);
+    }
     return res.json();
   },
 
@@ -32,6 +36,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data),
     });
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData?.error || `HTTP ${res.status}: ${res.statusText}`);
+    }
     return res.json();
   },
 
