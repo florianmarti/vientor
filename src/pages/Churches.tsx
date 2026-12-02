@@ -24,6 +24,7 @@ export interface Church {
 interface ChurchListResponse {
   success: boolean;
   data?: Church[];
+  churches?: Church[];
   total?: number;
   error?: string;
 }
@@ -70,7 +71,8 @@ export const Churches: FC = () => {
         if (!response?.success) {
           throw new Error(response?.error ?? 'La API no devolvió datos.');
         }
-        const page = response.data ?? [];
+        // Render devuelve { churches: [...] }; Netlify devolvía { data: [...] }.
+        const page = response.churches ?? response.data ?? [];
         setChurches((current) => (append ? [...current, ...page] : page));
         setCities((current) => {
           const merged = new Set(current);

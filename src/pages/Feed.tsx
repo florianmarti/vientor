@@ -30,7 +30,22 @@ const PAGE_SIZE = 12;
 interface ContentListResponse {
   success: boolean;
   data?: ContentItem[];
+  content?: ContentItem[];
   total?: number;
+  error?: string;
+}
+
+/** Iglesia mínima para los selectores de la Filter Bar. */
+interface ChurchOption {
+  id: number;
+  name: string;
+  city: string;
+}
+
+interface ChurchListResponse {
+  success: boolean;
+  data?: ChurchOption[];
+  churches?: ChurchOption[];
   error?: string;
 }
 
@@ -49,13 +64,49 @@ export const Feed: FC = () => {
   const [hasMore, setHasMore] = useState(false);
   const requestIdRef = useRef(0);
 
+  // Iglesias y ciudades para los selectores de la Filter Bar.
+  const [churches, setChurches] = useState<ChurchOption[]>([]);
+  const [cities, setCities] = useState<string[]>([]);
+  const [city, setCity] = useState<string>('all');
+
+  // Carga las iglesias una vez (selector de iglesia y de ciudad).
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getChurches({ limit: 100 })
+      .then((response) => {
+        if (cancelled) return;
+        const list = (response as ChurchListResponse)?.success
+          ? ((response as ChurchListResponse).churches ??
+            (response as ChurchListResponse).data ??
+            [])
+          : [];
+        setChurches(list);
+        setCities(
+          [...new Set(list.map((c) => c.city).filter(Boolean))].sort((a, b) =>
+            a.localeCompare(b, 'es'),
+          ),
+        );
+      })
+      .catch((err) => {
+        if (!cancelled) console.error('Error al cargar las iglesias:', err);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Filtro por iglesia desde la URL: /?church=<id>&churchName=<nombre>
-  // (lo pone el enlace "Ver testimonios" de cada tarjeta en /iglesias).
+  // (lo pone el enlace "Ver testimonios" de cada tarjeta en /iglesias
+  // o el selector de iglesia de la Filter Bar).
   const [searchParams, setSearchParams] = useSearchParams();
   const churchIdRaw = searchParams.get('church');
   const churchId =
     churchIdRaw && /^\d+$/.test(churchIdRaw) ? Number(churchIdRaw) : undefined;
-  const churchName = searchParams.get('churchName') ?? 'Iglesia';
+  const churchName =
+    searchParams.get('churchName') ??
+    churches.find((c) => c.id === churchId)?.name ??
+    'Iglesia';
 
   const loadPage = useCallback(
     async (
@@ -63,6 +114,7 @@ export const Feed: FC = () => {
       offset: number,
       append: boolean,
       selectedChurchId?: number,
+      selectedCity?: string,
     ) => {
       const requestId = ++requestIdRef.current;
       if (append) {
@@ -75,6 +127,8 @@ export const Feed: FC = () => {
         const response = (await api.getContent({
           type: selectedFilter === 'all' ? undefined : selectedFilter,
           church_id: selectedChurchId,
+          city:
+            selectedCity && selectedCity !== 'all' ? selectedCity : undefined,
           limit: PAGE_SIZE,
           offset,
         })) as ContentListResponse;
@@ -85,7 +139,8 @@ export const Feed: FC = () => {
         if (!response?.success) {
           throw new Error(response?.error ?? 'La API no devolvió datos.');
         }
-        const page = response.data ?? [];
+        // Render devuelve { content: [...] }; Netlify devolvía { data: [...] }.
+        const page = response.content ?? response.data ?? [];
         setItems((current) => (append ? [...current, ...page] : page));
         if (typeof response.total === 'number') {
           setTotal(response.total);
@@ -114,16 +169,30 @@ export const Feed: FC = () => {
     setItems([]);
     setTotal(null);
     setHasMore(false);
-    void loadPage(filter, 0, false, churchId);
-  }, [filter, churchId, loadPage]);
+    void loadPage(filter, 0, false, churchId, city);
+  }, [filter, churchId, city, loadPage]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;
-    void loadPage(filter, items.length, true, churchId);
+    void loadPage(filter, items.length, true, churchId, city);
   };
 
   const clearChurchFilter = () => {
     setSearchParams({});
+  };
+
+  // Selector de iglesia: sincroniza el parámetro URL para que el enlace
+  // siga siendo compartible y los deep-links de /iglesias funcionen.
+  const handleChurchChange = (value: string) => {
+    if (value === 'all') {
+      setSearchParams({});
+      return;
+    }
+    const selected = churches.find((c) => c.id === Number(value));
+    setSearchParams({
+      church: value,
+      ...(selected ? { churchName: selected.name } : {}),
+    });
   };
 
   return (
@@ -140,27 +209,65 @@ export const Feed: FC = () => {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-8">
-        {/* Filtros por tipo */}
-        <div
-          className="mb-8 flex flex-wrap justify-center gap-2"
-          role="group"
-          aria-label="Filtrar contenido por tipo"
-        >
-          {FILTERS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setFilter(option.value)}
-              aria-pressed={filter === option.value}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition ${
-                filter === option.value
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:text-indigo-600'
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
+        {/* Filter Bar: iglesia + ciudad + tipo (se combinan en la llamada) */}
+        <div className="mb-8 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
+          <div className="mb-4 flex flex-col gap-3 sm:flex-row">
+            <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-gray-700">
+              Iglesia
+              <select
+                value={churchId !== undefined ? String(churchId) : 'all'}
+                onChange={(event) => handleChurchChange(event.target.value)}
+                aria-label="Filtrar contenido por iglesia"
+                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-indigo-600 focus:outline-none"
+              >
+                <option value="all">Todas las iglesias</option>
+                {churches.map((church) => (
+                  <option key={church.id} value={church.id}>
+                    {church.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-gray-700">
+              Ciudad
+              <select
+                value={city}
+                onChange={(event) => setCity(event.target.value)}
+                aria-label="Filtrar contenido por ciudad"
+                className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 focus:border-indigo-600 focus:outline-none"
+              >
+                <option value="all">Todas las ciudades</option>
+                {cities.map((cityName) => (
+                  <option key={cityName} value={cityName}>
+                    {cityName}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          {/* Filtros por tipo */}
+          <div
+            className="flex flex-wrap justify-center gap-2"
+            role="group"
+            aria-label="Filtrar contenido por tipo"
+          >
+            {FILTERS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setFilter(option.value)}
+                aria-pressed={filter === option.value}
+                className={`rounded-full px-4 py-2 text-sm font-medium transition ${
+                  filter === option.value
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'border border-gray-200 bg-white text-gray-700 hover:border-indigo-300 hover:text-indigo-600'
+                }`}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Filtro por iglesia activo */}
@@ -191,7 +298,7 @@ export const Feed: FC = () => {
             <p className="mb-4 font-medium text-red-700">{error}</p>
             <button
               type="button"
-              onClick={() => void loadPage(filter, 0, false, churchId)}
+              onClick={() => void loadPage(filter, 0, false, churchId, city)}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
               Intentar de nuevo
@@ -227,7 +334,9 @@ export const Feed: FC = () => {
             <p className="text-lg font-semibold text-gray-900">
               {churchId !== undefined
                 ? 'Esta iglesia todavía no tiene contenido publicado.'
-                : 'Todavía no hay contenido de este tipo.'}
+                : city !== 'all'
+                  ? `Todavía no hay contenido en ${city}.`
+                  : 'Todavía no hay contenido de este tipo.'}
             </p>
             <p className="mt-2 text-sm text-gray-600">
               Prueba con otro filtro o vuelve más tarde: las iglesias publican

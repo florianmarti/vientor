@@ -45,6 +45,7 @@ export declare const api: {
     getContent(params?: {
         type?: string;
         church_id?: number;
+        city?: string;
         limit?: number;
         offset?: number;
     }): Promise<any>;

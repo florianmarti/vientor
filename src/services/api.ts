@@ -73,12 +73,14 @@ export const api = {
   async getContent(params?: {
     type?: string;
     church_id?: number;
+    city?: string;
     limit?: number;
     offset?: number;
   }) {
     const searchParams = new URLSearchParams();
     if (params?.type) searchParams.append('type', params.type);
     if (params?.church_id) searchParams.append('church_id', params.church_id.toString());
+    if (params?.city) searchParams.append('city', params.city);
     if (params?.limit) searchParams.append('limit', params.limit.toString());
     if (params?.offset) searchParams.append('offset', params.offset.toString());
 
