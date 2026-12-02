@@ -1,6 +1,7 @@
 [build]
   command = "npm run build"
   publish = "dist"
+  functions = "api/functions"
 
 [build.environment]
   # Vite 7 necesita Node 20.19 o superior (con Node 18 la compilación falla)
