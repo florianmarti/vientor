@@ -4,6 +4,34 @@
  */
 export declare const api: {
     /**
+     * POST /auth-login - Iniciar sesión
+     */
+    login(data: {
+        email: string;
+        password: string;
+    }): Promise<any>;
+    /**
+     * POST /auth-register - Registrarse con código de invitación
+     */
+    register(data: {
+        email: string;
+        password: string;
+        full_name: string;
+        invitation_code: string;
+    }): Promise<any>;
+    /**
+     * GET /auth-me - Obtener el usuario actual (requiere Bearer token)
+     */
+    getMe(token: string): Promise<any>;
+    /**
+     * POST /auth-logout - Cerrar sesión (requiere Bearer token)
+     */
+    logout(token: string): Promise<any>;
+    /**
+     * GET /invitations-validate?code=... - Validar un código de invitación
+     */
+    validateInvitation(code: string): Promise<any>;
+    /**
      * GET /churches - Listar todas las iglesias
      */
     getChurches(params?: {

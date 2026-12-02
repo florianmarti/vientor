@@ -7,6 +7,66 @@ const API_BASE = (import.meta as any).env?.VITE_API_BASE || '/.netlify/functions
 
 export const api = {
   /**
+   * POST /auth-login - Iniciar sesión
+   */
+  async login(data: { email: string; password: string }) {
+    const res = await fetch(`${API_BASE}/auth-login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
+
+  /**
+   * POST /auth-register - Registrarse con código de invitación
+   */
+  async register(data: {
+    email: string;
+    password: string;
+    full_name: string;
+    invitation_code: string;
+  }) {
+    const res = await fetch(`${API_BASE}/auth-register`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    return res.json();
+  },
+
+  /**
+   * GET /auth-me - Obtener el usuario actual (requiere Bearer token)
+   */
+  async getMe(token: string) {
+    const res = await fetch(`${API_BASE}/auth-me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.json();
+  },
+
+  /**
+   * POST /auth-logout - Cerrar sesión (requiere Bearer token)
+   */
+  async logout(token: string) {
+    const res = await fetch(`${API_BASE}/auth-logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.json();
+  },
+
+  /**
+   * GET /invitations-validate?code=... - Validar un código de invitación
+   */
+  async validateInvitation(code: string) {
+    const res = await fetch(
+      `${API_BASE}/invitations-validate?code=${encodeURIComponent(code)}`,
+    );
+    return res.json();
+  },
+
+  /**
    * GET /churches - Listar todas las iglesias
    */
   async getChurches(params?: { city?: string; limit?: number; offset?: number }) {
