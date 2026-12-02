@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import type { FC } from 'react';
-import { FiMenu, FiWind, FiX } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { FiLogOut, FiMenu, FiWind, FiX } from 'react-icons/fi';
 import { LeadModal } from './LeadModal';
+import { useAuth } from '../context/AuthContext';
 
 const NAV_LINKS = [
   { label: 'Feed', href: '#feed' },
@@ -21,10 +23,19 @@ const NAV_LINKS = [
 export const Header: FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [leadModalOpen, setLeadModalOpen] = useState(false);
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
   const closeMenu = () => setMobileMenuOpen(false);
 
   const openLeadModal = () => setLeadModalOpen(true);
+
+  const handleLogout = async () => {
+    await logout();
+    navigate('/', { replace: true });
+  };
+
+  const firstName = user?.full_name?.split(' ')[0] ?? user?.email;
 
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
@@ -60,6 +71,32 @@ export const Header: FC = () => {
         >
           Quiero conocer a Jesús
         </button>
+
+        {/* Sesión (escritorio) */}
+        <div className="hidden items-center gap-3 md:flex">
+          {user ? (
+            <>
+              <span className="max-w-32 truncate text-sm font-medium text-gray-700">
+                {firstName}
+              </span>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
+              >
+                <FiLogOut className="h-4 w-4" aria-hidden="true" />
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
+            >
+              Iniciar sesión
+            </Link>
+          )}
+        </div>
 
         {/* Botón menú móvil */}
         <button
@@ -106,6 +143,34 @@ export const Header: FC = () => {
           >
             Quiero conocer a Jesús
           </button>
+
+          {/* Sesión (móvil) */}
+          {user ? (
+            <>
+              <p className="mt-3 px-3 text-sm font-medium text-gray-700">
+                {firstName}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu();
+                  void handleLogout();
+                }}
+                className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
+              >
+                <FiLogOut className="h-4 w-4" aria-hidden="true" />
+                Cerrar sesión
+              </button>
+            </>
+          ) : (
+            <Link
+              to="/login"
+              onClick={closeMenu}
+              className="mt-3 block rounded-lg border border-gray-200 px-4 py-2 text-center text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
+            >
+              Iniciar sesión
+            </Link>
+          )}
         </nav>
       )}
 
