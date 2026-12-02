@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FC } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ContentCard } from '../components/ContentCard';
 import type { ContentItem } from '../components/ContentCard';
 import { api } from '../services/api';
@@ -48,8 +49,21 @@ export const Feed: FC = () => {
   const [hasMore, setHasMore] = useState(false);
   const requestIdRef = useRef(0);
 
+  // Filtro por iglesia desde la URL: /?church=<id>&churchName=<nombre>
+  // (lo pone el enlace "Ver testimonios" de cada tarjeta en /iglesias).
+  const [searchParams, setSearchParams] = useSearchParams();
+  const churchIdRaw = searchParams.get('church');
+  const churchId =
+    churchIdRaw && /^\d+$/.test(churchIdRaw) ? Number(churchIdRaw) : undefined;
+  const churchName = searchParams.get('churchName') ?? 'Iglesia';
+
   const loadPage = useCallback(
-    async (selectedFilter: Filter, offset: number, append: boolean) => {
+    async (
+      selectedFilter: Filter,
+      offset: number,
+      append: boolean,
+      selectedChurchId?: number,
+    ) => {
       const requestId = ++requestIdRef.current;
       if (append) {
         setLoadingMore(true);
@@ -60,6 +74,7 @@ export const Feed: FC = () => {
       try {
         const response = (await api.getContent({
           type: selectedFilter === 'all' ? undefined : selectedFilter,
+          church_id: selectedChurchId,
           limit: PAGE_SIZE,
           offset,
         })) as ContentListResponse;
@@ -99,12 +114,16 @@ export const Feed: FC = () => {
     setItems([]);
     setTotal(null);
     setHasMore(false);
-    void loadPage(filter, 0, false);
-  }, [filter, loadPage]);
+    void loadPage(filter, 0, false, churchId);
+  }, [filter, churchId, loadPage]);
 
   const handleLoadMore = () => {
     if (loadingMore || !hasMore) return;
-    void loadPage(filter, items.length, true);
+    void loadPage(filter, items.length, true, churchId);
+  };
+
+  const clearChurchFilter = () => {
+    setSearchParams({});
   };
 
   return (
@@ -144,6 +163,22 @@ export const Feed: FC = () => {
           ))}
         </div>
 
+        {/* Filtro por iglesia activo */}
+        {churchId !== undefined && (
+          <div className="mb-6 flex flex-wrap items-center justify-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3">
+            <p className="text-sm font-medium text-indigo-900">
+              Contenido de {churchName}
+            </p>
+            <button
+              type="button"
+              onClick={clearChurchFilter}
+              className="rounded-full border border-indigo-600 bg-white px-3 py-1 text-xs font-semibold text-indigo-600 transition hover:bg-indigo-50"
+            >
+              Ver todo el contenido
+            </button>
+          </div>
+        )}
+
         {total !== null && !loading && !error && items.length > 0 && (
           <p className="mb-4 text-center text-sm text-gray-500">
             {total} {total === 1 ? 'testimonio' : 'testimonios'} en total
@@ -156,7 +191,7 @@ export const Feed: FC = () => {
             <p className="mb-4 font-medium text-red-700">{error}</p>
             <button
               type="button"
-              onClick={() => void loadPage(filter, 0, false)}
+              onClick={() => void loadPage(filter, 0, false, churchId)}
               className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700"
             >
               Intentar de nuevo
@@ -190,7 +225,9 @@ export const Feed: FC = () => {
         {!loading && !error && items.length === 0 && (
           <div className="mx-auto max-w-xl rounded-xl bg-white p-8 text-center shadow-sm">
             <p className="text-lg font-semibold text-gray-900">
-              Todavía no hay contenido de este tipo.
+              {churchId !== undefined
+                ? 'Esta iglesia todavía no tiene contenido publicado.'
+                : 'Todavía no hay contenido de este tipo.'}
             </p>
             <p className="mt-2 text-sm text-gray-600">
               Prueba con otro filtro o vuelve más tarde: las iglesias publican

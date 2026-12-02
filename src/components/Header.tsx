@@ -1,14 +1,14 @@
 import { useState } from 'react';
-import type { FC } from 'react';
+import type { FC, MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { FiLogOut, FiMenu, FiWind, FiX } from 'react-icons/fi';
 import { LeadModal } from './LeadModal';
 import { useAuth } from '../context/AuthContext';
 
 const NAV_LINKS = [
-  { label: 'Feed', href: '#feed' },
-  { label: 'Iglesias', href: '#iglesias' },
-  { label: 'Contacto', href: '#contacto' },
+  { label: 'Feed', to: '/#feed' },
+  { label: 'Iglesias', to: '/iglesias' },
+  { label: 'Contacto', to: '/#contacto' },
 ] as const;
 
 /**
@@ -17,8 +17,9 @@ const NAV_LINKS = [
  * leads y menú móvil. Sticky y mobile-first con clases Tailwind.
  *
  * El CTA abre el LeadModal (POST /add-lead) en lugar de navegar.
- * El enlace a #iglesias aún no tiene destino: lo tendrá cuando
- * se cree ChurchesPage.
+ * "Iglesias" va a la ruta /iglesias; "Feed" y "Contacto" van a la
+ * home con su sección (/#feed, /#contacto) y funcionan desde
+ * cualquier ruta.
  */
 export const Header: FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -29,6 +30,20 @@ export const Header: FC = () => {
   const closeMenu = () => setMobileMenuOpen(false);
 
   const openLeadModal = () => setLeadModalOpen(true);
+
+  // Enlace a una sección de la home: si ya estamos en la home, el Link
+  // no cambia de ruta y hay que desplazarse a mano; si no, navega a /#…
+  // y ScrollToHash (App.tsx) hace el desplazamiento.
+  const handleAnchorClick = (
+    event: MouseEvent<HTMLAnchorElement>,
+    to: string,
+  ) => {
+    if (to.startsWith('/#') && window.location.pathname === '/') {
+      event.preventDefault();
+      document.querySelector(to.slice(1))?.scrollIntoView({ behavior: 'smooth' });
+      closeMenu();
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -41,25 +56,30 @@ export const Header: FC = () => {
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         {/* Logo */}
-        <a href="#feed" className="flex items-center gap-2" onClick={closeMenu}>
+        <Link
+          to="/#feed"
+          className="flex items-center gap-2"
+          onClick={(event) => handleAnchorClick(event, '/#feed')}
+        >
           <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <FiWind className="h-6 w-6" aria-hidden="true" />
           </span>
           <span className="text-xl font-bold text-indigo-600 sm:text-2xl">
             Viento Recio
           </span>
-        </a>
+        </Link>
 
         {/* Navegación escritorio */}
         <nav className="hidden items-center gap-6 md:flex" aria-label="Navegación principal">
           {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={(event) => handleAnchorClick(event, link.to)}
               className="text-sm font-medium text-gray-700 transition hover:text-indigo-600"
             >
               {link.label}
-            </a>
+            </Link>
           ))}
         </nav>
 
@@ -122,14 +142,14 @@ export const Header: FC = () => {
         >
           <ul className="flex flex-col gap-1">
             {NAV_LINKS.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={closeMenu}
+              <li key={link.to}>
+                <Link
+                  to={link.to}
+                  onClick={(event) => handleAnchorClick(event, link.to)}
                   className="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 transition hover:bg-gray-50 hover:text-indigo-600"
                 >
                   {link.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
