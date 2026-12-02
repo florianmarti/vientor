@@ -1,280 +1,107 @@
-import './Header.css';
+import { useState } from 'react';
+import type { FC } from 'react';
+import { FiMenu, FiWind, FiX } from 'react-icons/fi';
 
-import { FaChurch, FaHands } from 'react-icons/fa';
-import {
-  FiBook,
-  FiCalendar,
-  FiChevronDown,
-  FiHeart,
-  FiHome,
-  FiMenu,
-  FiMessageCircle,
-  FiSearch,
-  FiUser,
-  FiX
-} from 'react-icons/fi';
-import React, { useEffect, useState } from 'react';
+const NAV_LINKS = [
+  { label: 'Feed', href: '#feed' },
+  { label: 'Iglesias', href: '#iglesias' },
+  { label: 'Contacto', href: '#contacto' },
+] as const;
 
-const Header: React.FC = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
-  const [isScrolled, setIsScrolled] = useState<boolean>(false);
-  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
+/**
+ * Header global de Viento Recio.
+ * Logo, navegación (Feed / Iglesias / Contacto), CTA de captación de
+ * leads y menú móvil. Sticky y mobile-first con clases Tailwind.
+ *
+ * Nota: el CTA apunta por ahora a la sección de contacto. Cuando
+ * exista LeadModal, debe abrir el modal en lugar de navegar.
+ * El enlace a #iglesias aún no tiene destino: lo tendrá cuando
+ * se cree ChurchesPage.
+ */
+export const Header: FC = () => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Efecto para detectar scroll
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const toggleMenu = (): void => {
-    setIsMenuOpen(!isMenuOpen);
-    // Cerrar dropdowns al abrir/cerrar menú móvil
-    if (!isMenuOpen) {
-      setActiveDropdown(null);
-    }
-  };
-
-  const toggleDropdown = (dropdown: string): void => {
-    setActiveDropdown(activeDropdown === dropdown ? null : dropdown);
-  };
-
-  const closeMenu = (): void => {
-    setIsMenuOpen(false);
-    setActiveDropdown(null);
-  };
-
-  const menuItems = [
-    {
-      label: 'Inicio',
-      icon: <FiHome />,
-      href: '#inicio'
-    },
-    {
-      label: 'Servicios',
-      icon: <FaChurch />,
-      href: '#servicios',
-      dropdown: [
-        { label: 'Adoración Dominical', href: '#adoracion' },
-        { label: 'Estudios Bíblicos', href: '#estudios' },
-        { label: 'Oración y Avivamiento', href: '#oracion' },
-        { label: 'Ministerio de Jóvenes', href: '#jovenes' }
-      ]
-    },
-    {
-      label: 'Eventos',
-      icon: <FiCalendar />,
-      href: '#eventos'
-    },
-    {
-      label: 'Blog',
-      icon: <FiBook />,
-      href: '#blog'
-    },
-    {
-      label: 'Ministerios',
-      icon: <FaHands />,
-      href: '#ministerios',
-      dropdown: [
-        { label: 'Mujeres en la Fe', href: '#mujeres' },
-        { label: 'Hombres de Valor', href: '#hombres' },
-        { label: 'Juventud Pentecostal', href: '#juventud' },
-        { label: 'Niños para Cristo', href: '#ninos' },
-        { label: 'Alabanza y Adoración', href: '#alabanza' }
-      ]
-    },
-    {
-      label: 'Contacto',
-      icon: <FiMessageCircle />,
-      href: '#contacto'
-    }
-  ];
+  const closeMenu = () => setMobileMenuOpen(false);
 
   return (
-    <>
-      <header className={`header ${isScrolled ? 'scrolled' : ''} ${isMenuOpen ? 'menu-open' : ''}`}>
-        <div className="header-container">
-          {/* Logo y nombre de la iglesia */}
-          <div className="logo-container">
-            <a href="#inicio" className="logo-link">
-              <div className="logo-wrapper">
-                <img 
-                  src="/logo.png" 
-                  alt="logo viento recio" 
-                  className="logo-image"
-                  onError={(e) => {
-                    // Fallback si la imagen no existe
-                    e.currentTarget.style.display = 'none';
-                    const fallback = e.currentTarget.parentElement?.querySelector('.logo-fallback');
-                    if (fallback) fallback.classList.add('visible');
-                  }}
-                />
-                <div className="logo-fallback">
-                  <FaChurch className="fallback-icon" />
-                </div>
-              </div>
-              <div className="logo-text">
-                <h1 className="church-name">Viento Recio</h1>
-                <p className="church-tagline">Hechos 2:2</p>
-              </div>
-            </a>
-          </div>
+    <header className="sticky top-0 z-50 bg-white shadow-sm">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
+        {/* Logo */}
+        <a href="#feed" className="flex items-center gap-2" onClick={closeMenu}>
+          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <FiWind className="h-6 w-6" aria-hidden="true" />
+          </span>
+          <span className="text-xl font-bold text-indigo-600 sm:text-2xl">
+            Viento Recio
+          </span>
+        </a>
 
-          {/* Navegación principal - Desktop */}
-          <nav className="nav-desktop">
-            <ul className="nav-list">
-              {menuItems.map((item, index) => (
-                <li 
-                  key={index} 
-                  className={`nav-item ${item.dropdown ? 'has-dropdown' : ''}`}
-                  onMouseEnter={() => item.dropdown && setActiveDropdown(item.label)}
-                  onMouseLeave={() => item.dropdown && setActiveDropdown(null)}
+        {/* Navegación escritorio */}
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Navegación principal">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm font-medium text-gray-700 transition hover:text-indigo-600"
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        {/* CTA escritorio */}
+        <a
+          href="#contacto"
+          className="hidden rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 md:inline-block"
+        >
+          Quiero conocer a Jesús
+        </a>
+
+        {/* Botón menú móvil */}
+        <button
+          type="button"
+          className="inline-flex items-center justify-center rounded-lg p-2 text-gray-700 transition hover:bg-gray-100 md:hidden"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+          aria-expanded={mobileMenuOpen}
+        >
+          {mobileMenuOpen ? (
+            <FiX className="h-6 w-6" aria-hidden="true" />
+          ) : (
+            <FiMenu className="h-6 w-6" aria-hidden="true" />
+          )}
+        </button>
+      </div>
+
+      {/* Menú móvil */}
+      {mobileMenuOpen && (
+        <nav
+          className="border-t border-gray-100 bg-white px-4 pb-4 pt-2 md:hidden"
+          aria-label="Menú móvil"
+        >
+          <ul className="flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={closeMenu}
+                  className="block rounded-lg px-3 py-2 text-base font-medium text-gray-700 transition hover:bg-gray-50 hover:text-indigo-600"
                 >
-                  <a 
-                    href={item.href} 
-                    className="nav-link"
-                    onClick={(e) => {
-                      if (item.dropdown) {
-                        e.preventDefault();
-                        toggleDropdown(item.label);
-                      }
-                    }}
-                  >
-                    <span className="nav-icon">{item.icon}</span>
-                    {item.label}
-                    {item.dropdown && (
-                      <FiChevronDown className={`dropdown-arrow ${activeDropdown === item.label ? 'active' : ''}`} />
-                    )}
-                  </a>
-                  
-                  {item.dropdown && (
-                    <div className={`dropdown-menu ${activeDropdown === item.label ? 'active' : ''}`}>
-                      {item.dropdown.map((subItem, subIndex) => (
-                        <a 
-                          key={subIndex} 
-                          href={subItem.href} 
-                          className="dropdown-item"
-                          onClick={closeMenu}
-                        >
-                          {subItem.label}
-                        </a>
-                      ))}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {/* Acciones del header */}
-          <div className="header-actions">
-            <button className="search-btn" aria-label="Buscar">
-              <FiSearch />
-            </button>
-            <a href="#donaciones" className="donate-btn">
-              <FiHeart />
-              <span>Ofrendar</span>
-            </a>
-            <a href="#miembros" className="member-btn">
-              <FiUser />
-              <span>Miembros</span>
-            </a>
-          </div>
-
-          {/* Botón menú móvil */}
-          <button 
-            className="menu-toggle" 
-            onClick={toggleMenu}
-            aria-label={isMenuOpen ? "Cerrar menú" : "Abrir menú"}
-            aria-expanded={isMenuOpen}
-          >
-            {isMenuOpen ? <FiX /> : <FiMenu />}
-          </button>
-        </div>
-
-        {/* Navegación móvil */}
-        <nav className={`nav-mobile ${isMenuOpen ? 'active' : ''}`}>
-          <div className="mobile-menu-header">
-            <div className="mobile-logo">
-              <FaChurch />
-              <span>Menú</span>
-            </div>
-            <button className="close-menu" onClick={closeMenu}>
-              <FiX />
-            </button>
-          </div>
-          
-          <ul className="mobile-nav-list">
-            {menuItems.map((item, index) => (
-              <li key={index} className="mobile-nav-item">
-                {item.dropdown ? (
-                  <>
-                    <button 
-                      className="mobile-dropdown-toggle"
-                      onClick={() => toggleDropdown(`mobile-${item.label}`)}
-                    >
-                      <span className="mobile-nav-icon">{item.icon}</span>
-                      {item.label}
-                      <FiChevronDown className={`mobile-dropdown-arrow ${activeDropdown === `mobile-${item.label}` ? 'active' : ''}`} />
-                    </button>
-                    <div className={`mobile-dropdown ${activeDropdown === `mobile-${item.label}` ? 'active' : ''}`}>
-                      {item.dropdown.map((subItem, subIndex) => (
-                        <a 
-                          key={subIndex} 
-                          href={subItem.href} 
-                          className="mobile-dropdown-item"
-                          onClick={closeMenu}
-                        >
-                          {subItem.label}
-                        </a>
-                      ))}
-                    </div>
-                  </>
-                ) : (
-                  <a 
-                    href={item.href} 
-                    className="mobile-nav-link"
-                    onClick={closeMenu}
-                  >
-                    <span className="mobile-nav-icon">{item.icon}</span>
-                    {item.label}
-                  </a>
-                )}
+                  {link.label}
+                </a>
               </li>
             ))}
           </ul>
-
-          <div className="mobile-actions">
-            <a href="#donaciones" className="mobile-donate-btn">
-              <FiHeart />
-              Ofrendar en Línea
-            </a>
-            <div className="mobile-contact">
-              <p>¿Necesitas ayuda?</p>
-              <a href="tel:+1234567890" className="mobile-phone">
-                <FiMessageCircle />
-                (123) 456-7890
-              </a>
-            </div>
-          </div>
+          <a
+            href="#contacto"
+            onClick={closeMenu}
+            className="mt-3 block rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-semibold text-white transition hover:bg-indigo-700"
+          >
+            Quiero conocer a Jesús
+          </a>
         </nav>
-
-        {/* Overlay para menú móvil */}
-        {isMenuOpen && (
-          <div className="menu-overlay" onClick={closeMenu} />
-        )}
-      </header>
-
-      {/* Espacio para compensar el header fijo */}
-      <div className="header-spacer" />
-    </>
+      )}
+    </header>
   );
 };
 
