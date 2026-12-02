@@ -3,7 +3,7 @@
  * Consumir como: import { api } from '@/services/api'
  */
 
-const API_BASE = import.meta.env.VITE_API_BASE || '/.netlify/functions';
+const API_BASE = (import.meta as any).env?.VITE_API_BASE || '/.netlify/functions';
 
 export const api = {
   /**

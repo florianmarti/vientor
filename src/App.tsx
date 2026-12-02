@@ -1,5 +1,3 @@
-import './App.css'
-
 import BlogPreview from './components/BlogPreview'
 import Contact from './components/Contact'
 import Events from './components/Events'
