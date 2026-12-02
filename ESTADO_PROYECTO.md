@@ -30,7 +30,9 @@
 
 ---
 
-## ✅ COMPLETADO - Fase 2: Autenticación (Claude)
+## ✅ COMPLETADO - Fase 2: Autenticación + Lead Capture
+
+### Autenticación (Claude)
 1. **Schema de autenticación** ✅
    - Tabla `users` con email, password_hash, church_id, role, invited_by
    - Tabla `invitations` con código único, expiración, tracking de uso
@@ -55,6 +57,23 @@
    - Role-based access control (RBAC)
    - Permission checking
    - Audit logging
+
+### Lead Capture (Musse)
+1. **LeadModal** ✅
+   - Componente React con form modal
+   - Email requerido (validado)
+   - Nombre, teléfono, mensaje opcionales
+   - POST /add-lead integrado
+   - Éxito en línea "Te contactaremos pronto"
+   - Manejo de email duplicado (409)
+   - Sin alert() - UX limpia
+
+2. **Integración Header** ✅
+   - CTA "Quiero conocer a Jesús" abre modal
+   - Escritorio: button en navbar
+   - Móvil: button en menú desplegable
+   - Escape key y backdrop click cierran modal
+   - Tailwind responsive
 
 ---
 
