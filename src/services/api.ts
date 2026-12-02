@@ -1,14 +1,11 @@
 /**
  * Servicio centralizado de API
- * Consumir como: import { api } from '@/services/api'
+ * API_BASE apunta a Render (backend), no Netlify
  */
 
 const API_BASE = 'https://viento-recio-api.onrender.com';
 
 export const api = {
-  /**
-   * POST /auth-login - Iniciar sesión
-   */
   async login(data: { email: string; password: string }) {
     const res = await fetch(`${API_BASE}/auth-login`, {
       method: 'POST',
@@ -17,14 +14,11 @@ export const api = {
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData?.error || `HTTP ${res.status}: ${res.statusText}`);
+      throw new Error(errorData?.error || `HTTP ${res.status}`);
     }
     return res.json();
   },
 
-  /**
-   * POST /auth-register - Registrarse con código de invitación
-   */
   async register(data: {
     email: string;
     password: string;
@@ -38,14 +32,11 @@ export const api = {
     });
     if (!res.ok) {
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData?.error || `HTTP ${res.status}: ${res.statusText}`);
+      throw new Error(errorData?.error || `HTTP ${res.status}`);
     }
     return res.json();
   },
 
-  /**
-   * GET /auth-me - Obtener el usuario actual (requiere Bearer token)
-   */
   async getMe(token: string) {
     const res = await fetch(`${API_BASE}/auth-me`, {
       headers: { Authorization: `Bearer ${token}` },
@@ -53,9 +44,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * POST /auth-logout - Cerrar sesión (requiere Bearer token)
-   */
   async logout(token: string) {
     const res = await fetch(`${API_BASE}/auth-logout`, {
       method: 'POST',
@@ -64,9 +52,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * GET /invitations-validate?code=... - Validar un código de invitación
-   */
   async validateInvitation(code: string) {
     const res = await fetch(
       `${API_BASE}/invitations-validate?code=${encodeURIComponent(code)}`,
@@ -74,9 +59,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * GET /churches - Listar todas las iglesias
-   */
   async getChurches(params?: { city?: string; limit?: number; offset?: number }) {
     const searchParams = new URLSearchParams();
     if (params?.city) searchParams.append('city', params.city);
@@ -88,9 +70,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * GET /content - Feed global de contenido
-   */
   async getContent(params?: {
     type?: string;
     church_id?: number;
@@ -108,9 +87,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * POST /add-lead - Capturar persona interesada
-   */
   async addLead(data: {
     email: string;
     full_name?: string;
@@ -127,9 +103,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * POST /like-content - Dar like a contenido
-   */
   async likeContent(contentId: number) {
     const res = await fetch(`${API_BASE}/like-content`, {
       method: 'POST',
@@ -139,9 +112,6 @@ export const api = {
     return res.json();
   },
 
-  /**
-   * POST /add-comment - Agregar comentario
-   */
   async addComment(data: {
     content_id: number;
     author_name: string;
