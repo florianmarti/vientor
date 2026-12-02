@@ -77,37 +77,47 @@
 
 ---
 
-## 🏗️ EN PROGRESO - Fase 2b: Frontend Auth (Musse)
+## ✅ COMPLETADO - Fase 2b: Frontend Auth + ChurchesPage (Musse)
 
-### Frontend
-1. **Auth Pages**
-   - Login page
+### Frontend Auth
+1. **Auth Pages** ✅
+   - Login page (email + password)
    - Register page (con validación de invitación)
-   - Invite acceptance page (/invitar/:code)
+   - Invite acceptance page (/invitar/:code con pre-relleno)
 
-2. **Context/Hooks**
-   - useAuth hook
+2. **Context/Hooks** ✅
+   - useAuth hook con token + user en localStorage
    - Auth context provider
-   - Protected routes
+   - Protected routes (ProtectedRoute component)
+   - Validación con GET /auth/me al iniciar
 
-### Musse también:
-1. **LeadModal** - Formulario "Quiero conocer a Jesús"
-   - POST /add-lead integrado
-   - Validación de email
-   - Mensaje de éxito
+3. **Integración API** ✅
+   - Métodos en api.ts: login, register, logout, validateInvitation
+   - Redirige a home tras login/registro
+   - Header muestra nombre de usuario + botón logout
 
-2. **ChurchesPage** - Directorio de iglesias
+### ChurchesPage - Directorio de Iglesias ✅
+1. **Lista de Iglesias**
    - GET /churches integrado
-   - Mapa o lista
-   - Filtro por ciudad
-   - Link a contenido de iglesia
+   - Tarjetas con: nombre, pastor, teléfono, web, YouTube
+   - Filtro por ciudad (dropdown)
+   - Paginación
 
-3. **Filtros avanzados**
+2. **Feed por Iglesia**
+   - Botón "Ver testimonios" → abre Feed filtrado por iglesia
+   - Opción de volver al feed completo
+   - Ruta /iglesias en Header funcional
+
+---
+
+## 🏗️ EN PROGRESO - Fase 3: Filtros + Share Buttons
+
+1. **Filtros avanzados**
    - Por tipo (testimony, sermon, prayer, song)
-   - Por iglesia
-   - Por ciudad
+   - Por iglesia (desde ChurchesPage)
+   - Por ciudad (integrar con ChurchesPage)
 
-4. **Share buttons**
+2. **Share buttons**
    - WhatsApp
    - Facebook
    - Copiar link
@@ -128,23 +138,35 @@
 
 | Métrica | Valor |
 |---------|-------|
-| Build size | 247 KB (gzip: 75 KB) |
-| Módulos | 54 |
+| Build size | 325.20 kB JS, 58.33 kB CSS |
+| Módulos | 73 |
 | API endpoints | 13 (7 original + 6 auth) |
-| Componentes React | 5+ |
-| Tiempo build | 2.17s |
+| Componentes React | 10+ |
+| Tiempo build | Verde ✅ |
 | Deploy automático | ✅ Netlify |
-| Tablas DB | 7 (incluye auth) |
-| Commits atómicos | 5 |
+| Tablas DB | 12 (7 auth + 5 original) |
+| Commits atómicos | 10+ |
+| PRs mergeados | 7 |
+| Testing | ✅ Login/Register/Invitar en producción |
 
 ---
 
-## 🔄 PRÓXIMO CHECKPOINT
+## 🔄 PROGRESO - HOY (Día 2)
 
-**Hoy (Día 2):** Autenticación completa ✅
-**Mañana (Día 3):** Musse integra auth frontend + LeadModal + ChurchesPage
-**Día 4:** Testing + Filtros + Share buttons
-**Día 5:** Deploy MVP + Verificación en producción
+**Completado:**
+- ✅ Autenticación backend (6 endpoints)
+- ✅ Autenticación frontend (login/register/invitar)
+- ✅ LeadModal + integración
+- ✅ ChurchesPage + filtro ciudad
+- ✅ Testing en producción (admin login funciona)
+- ✅ Base de datos lista (users, invitations, sessions, audit_logs)
+
+**Próximo:**
+- 🔄 Share buttons (WhatsApp, Facebook, copiar)
+- 🔄 Filtros avanzados (tipo, iglesia, ciudad)
+- 🔄 Polish final para presentación
+
+**Presentación:** ¿Hoy? ¿Mañana? 📢
 
 ---
 
