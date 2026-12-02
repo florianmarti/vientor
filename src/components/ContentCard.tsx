@@ -5,10 +5,10 @@ import {
   FaHeart,
   FaPlay,
   FaRegHeart,
-  FaShareAlt,
 } from 'react-icons/fa';
 import { api } from '../services/api';
 import { CommentForm } from './CommentForm';
+import { ShareBar } from './ShareBar';
 
 /** Contenido del feed tal como lo devuelve GET /content. */
 export interface ContentItem {
@@ -61,7 +61,8 @@ function formatDuration(totalSeconds: number): string {
 /**
  * Tarjeta de video del feed: thumbnail de YouTube con duración,
  * título, autor e iglesia, like (POST /like-content), comentarios
- * (POST /add-comment) y compartir por WhatsApp.
+ * (POST /add-comment) y barra para compartir (WhatsApp, Facebook,
+ * copiar enlace).
  */
 export const ContentCard: FC<ContentCardProps> = ({
   id,
@@ -85,8 +86,9 @@ export const ContentCard: FC<ContentCardProps> = ({
   const [showCommentForm, setShowCommentForm] = useState(false);
 
   const typeBadge = type ? TYPE_LABELS[type] : undefined;
-  const shareText = youtube_url ? `${title} ${youtube_url}` : title;
-  const shareUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+  // URL del contenido para compartir: el video de YouTube si existe;
+  // si no, la raíz del sitio donde se está viendo (sin hardcodear el dominio).
+  const contentUrl = youtube_url ?? `${window.location.origin}/`;
 
   const handleLike = async () => {
     if (liking || liked) return;
@@ -165,6 +167,8 @@ export const ContentCard: FC<ContentCardProps> = ({
         <p className="text-sm font-medium text-gray-700">{author_name}</p>
         <p className="mb-4 text-xs text-gray-500">{church_name}</p>
 
+        <ShareBar title={title} contentUrl={contentUrl} shares={shares} />
+
         <div className="flex flex-wrap items-center gap-4 border-t border-gray-100 pt-3">
           <button
             type="button"
@@ -194,19 +198,6 @@ export const ContentCard: FC<ContentCardProps> = ({
             <FaComment className="h-4 w-4" aria-hidden="true" />
             Comentar
           </button>
-
-          <a
-            href={shareUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm font-medium text-gray-600 transition hover:text-emerald-600"
-          >
-            <FaShareAlt className="h-4 w-4" aria-hidden="true" />
-            Compartir
-            {typeof shares === 'number' && shares > 0 && (
-              <span className="text-xs text-gray-400">({shares})</span>
-            )}
-          </a>
         </div>
 
         {likeError && (
