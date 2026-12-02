@@ -21,7 +21,7 @@ const Footer: React.FC = () => {
       <div className="footer-content">
         <div className="footer-section">
           <h3>
-            <FiHome className="footer-icon" /> Iglesia Pentecostal
+            <FiHome className="footer-icon" /> Viento Recio
           </h3>
           <p className="footer-motto">
             "Y de repente vino del cielo un estruendo como de un viento recio
