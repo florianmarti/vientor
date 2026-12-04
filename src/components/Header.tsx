@@ -102,20 +102,20 @@ export const Header: FC = () => {
                 {firstName}
               </span>
               {user.role === 'admin' && (
-                <>
-                  <Link
-                    to="/dashboard/admin"
-                    className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
-                  >
-                    Panel Admin
-                  </Link>
-                  <Link
-                    to="/dashboard/leads"
-                    className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
-                  >
-                    Leads
-                  </Link>
-                </>
+                <Link
+                  to="/dashboard/admin"
+                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Panel Admin
+                </Link>
+              )}
+              {(user.role === 'admin' || user.role === 'pastor') && (
+                <Link
+                  to="/dashboard/leads"
+                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Leads
+                </Link>
               )}
               {user.role === 'pastor' && (
                 <Link
@@ -197,22 +197,22 @@ export const Header: FC = () => {
                 {firstName}
               </p>
               {user.role === 'admin' && (
-                <>
-                  <Link
-                    to="/dashboard/admin"
-                    onClick={closeMenu}
-                    className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
-                  >
-                    Panel Admin
-                  </Link>
-                  <Link
-                    to="/dashboard/leads"
-                    onClick={closeMenu}
-                    className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
-                  >
-                    Leads
-                  </Link>
-                </>
+                <Link
+                  to="/dashboard/admin"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Panel Admin
+                </Link>
+              )}
+              {(user.role === 'admin' || user.role === 'pastor') && (
+                <Link
+                  to="/dashboard/leads"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Leads
+                </Link>
               )}
               {user.role === 'pastor' && (
                 <Link
