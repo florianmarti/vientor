@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import TestimonioForm from '../components/TestimonioForm';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Swal from 'sweetalert2';
@@ -25,14 +26,7 @@ export default function PastorDashboard() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    type: 'Testimonio',
-    author_name: '',
-    youtube_url: '',
-    thumbnail_url: '',
-  });
+  const [editingData, setEditingData] = useState<any>(null);
 
   useEffect(() => {
     if (!user || (user.role !== 'pastor' && user.role !== 'admin')) {
@@ -50,39 +44,6 @@ export default function PastorDashboard() {
       console.error('Error loading data:', err);
     } finally {
       setLoading(false);
-    }
-  }
-
-  async function handleSave() {
-    if (!formData.title || !formData.description) {
-      Swal.fire('Error', 'Completa título y descripción', 'error');
-      return;
-    }
-
-    try {
-      if (editingId) {
-        await api.updateTestimonio(editingId, formData);
-        Swal.fire('Éxito', 'Testimonio actualizado', 'success');
-      } else {
-        await api.createTestimonio({
-          ...formData,
-          church_id: user?.church_id || 1,
-        });
-        Swal.fire('Éxito', 'Testimonio publicado', 'success');
-      }
-      setShowForm(false);
-      setEditingId(null);
-      setFormData({
-        title: '',
-        description: '',
-        type: 'Testimonio',
-        author_name: '',
-        youtube_url: '',
-        thumbnail_url: '',
-      });
-      loadData();
-    } catch (err) {
-      Swal.fire('Error', 'No se pudo guardar', 'error');
     }
   }
 
@@ -107,7 +68,7 @@ export default function PastorDashboard() {
   }
 
   function handleEdit(testimonio: Testimonio) {
-    setFormData({
+    setEditingData({
       title: testimonio.title,
       description: testimonio.description,
       type: testimonio.type,
@@ -134,45 +95,23 @@ export default function PastorDashboard() {
         </div>
 
         {showForm && (
-          <div className="form-card">
-            <h2>{editingId ? 'Editar' : 'Nuevo'} Contenido</h2>
-            <input
-              type="text"
-              placeholder="Título"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            />
-            <textarea
-              placeholder="Descripción"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-            />
-            <select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-            >
-              <option>Testimonio</option>
-              <option>Prédica</option>
-              <option>Canción</option>
-              <option>Oración</option>
-            </select>
-            <input
-              type="text"
-              placeholder="Tu nombre"
-              value={formData.author_name}
-              onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="URL YouTube"
-              value={formData.youtube_url}
-              onChange={(e) => setFormData({ ...formData, youtube_url: e.target.value })}
-            />
-            <button className="btn-primary" onClick={handleSave}>
-              {editingId ? 'Actualizar' : 'Publicar'}
-            </button>
-          </div>
+          <TestimonioForm
+            editingId={editingId}
+            initialData={editingData}
+            churchId={user?.church_id || 1}
+            onSave={() => {
+              setShowForm(false);
+              setEditingId(null);
+              setEditingData(null);
+              loadData();
+            }}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingId(null);
+              setEditingData(null);
+            }}
+            submitLabel={editingId ? 'Actualizar' : 'Publicar'}
+          />
         )}
 
         <div className="testimonios-list">

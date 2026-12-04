@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
 import Footer from '../components/Footer';
+import TestimonioForm from '../components/TestimonioForm';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import Swal from 'sweetalert2';
@@ -25,15 +26,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState({
-    title: '',
-    description: '',
-    type: 'Testimonio',
-    church_id: 1,
-    author_name: '',
-    youtube_url: '',
-    thumbnail_url: '',
-  });
+  const [editingData, setEditingData] = useState<any>(null);
 
   useEffect(() => {
     if (!user || user.role !== 'admin') {
@@ -58,37 +51,6 @@ export default function AdminDashboard() {
     }
   }
 
-  async function handleSave() {
-    if (!formData.title || !formData.description) {
-      Swal.fire('Error', 'Completa título y descripción', 'error');
-      return;
-    }
-
-    try {
-      if (editingId) {
-        await api.updateTestimonio(editingId, formData);
-        Swal.fire('Éxito', 'Testimonio actualizado', 'success');
-      } else {
-        await api.createTestimonio(formData);
-        Swal.fire('Éxito', 'Testimonio creado', 'success');
-      }
-      setShowForm(false);
-      setEditingId(null);
-      setFormData({
-        title: '',
-        description: '',
-        type: 'Testimonio',
-        church_id: 1,
-        author_name: '',
-        youtube_url: '',
-        thumbnail_url: '',
-      });
-      loadData();
-    } catch (err) {
-      Swal.fire('Error', 'No se pudo guardar', 'error');
-    }
-  }
-
   async function handleDelete(id: number) {
     const result = await Swal.fire({
       title: '¿Eliminar?',
@@ -110,11 +72,10 @@ export default function AdminDashboard() {
   }
 
   function handleEdit(testimonio: Testimonio) {
-    setFormData({
+    setEditingData({
       title: testimonio.title,
       description: testimonio.description,
       type: testimonio.type,
-      church_id: testimonio.church_id,
       author_name: testimonio.author_name,
       youtube_url: '',
       thumbnail_url: '',
@@ -138,53 +99,24 @@ export default function AdminDashboard() {
         </div>
 
         {showForm && (
-          <div className="form-card">
-            <h2>{editingId ? 'Editar' : 'Nuevo'} Testimonio</h2>
-            <input
-              type="text"
-              placeholder="Título"
-              value={formData.title}
-              onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-            />
-            <textarea
-              placeholder="Descripción"
-              value={formData.description}
-              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              rows={4}
-            />
-            <select
-              value={formData.type}
-              onChange={(e) => setFormData({ ...formData, type: e.target.value })}
-            >
-              <option>Testimonio</option>
-              <option>Prédica</option>
-              <option>Canción</option>
-              <option>Oración</option>
-            </select>
-            <select
-              value={formData.church_id}
-              onChange={(e) => setFormData({ ...formData, church_id: parseInt(e.target.value) })}
-            >
-              {churches.map((church) => (
-                <option key={church.id} value={church.id}>{church.name}</option>
-              ))}
-            </select>
-            <input
-              type="text"
-              placeholder="Autor"
-              value={formData.author_name}
-              onChange={(e) => setFormData({ ...formData, author_name: e.target.value })}
-            />
-            <input
-              type="text"
-              placeholder="URL YouTube"
-              value={formData.youtube_url}
-              onChange={(e) => setFormData({ ...formData, youtube_url: e.target.value })}
-            />
-            <button className="btn-primary" onClick={handleSave}>
-              {editingId ? 'Actualizar' : 'Crear'}
-            </button>
-          </div>
+          <TestimonioForm
+            churches={churches}
+            editingId={editingId}
+            initialData={editingData}
+            churchId={1}
+            onSave={() => {
+              setShowForm(false);
+              setEditingId(null);
+              setEditingData(null);
+              loadData();
+            }}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingId(null);
+              setEditingData(null);
+            }}
+            submitLabel={editingId ? 'Actualizar' : 'Crear'}
+          />
         )}
 
         <div className="testimonios-list">
