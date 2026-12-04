@@ -44,7 +44,7 @@ export default function PastorDashboard() {
 
   async function loadData() {
     try {
-      const res = await api.getMyTestimonios(user?.church_id);
+      const res = await api.getMyTestimonios(user?.church_id || undefined);
       setTestimonios(res.content || []);
     } catch (err) {
       console.error('Error loading data:', err);
@@ -66,7 +66,7 @@ export default function PastorDashboard() {
       } else {
         await api.createTestimonio({
           ...formData,
-          church_id: user!.church_id,
+          church_id: user?.church_id || 1,
         });
         Swal.fire('Éxito', 'Testimonio publicado', 'success');
       }
