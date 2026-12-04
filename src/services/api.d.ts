@@ -63,4 +63,11 @@ export declare const api: {
     deleteTestimonio(id: number): Promise<any>;
     getMyTestimonios(church_id?: number): Promise<any>;
     getTestimonioStats(id: number): Promise<any>;
+    getLeads(params?: {
+        status?: string;
+        church_id?: number;
+        date_from?: string;
+        date_to?: string;
+    }): Promise<any>;
+    updateLead(id: number, status: string): Promise<any>;
 };

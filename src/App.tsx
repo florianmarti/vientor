@@ -16,6 +16,7 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 import AdminDashboard from './pages/AdminDashboard'
 import PastorDashboard from './pages/PastorDashboard'
+import AdminLeads from './pages/AdminLeads'
 
 /** Home actual: Header + Feed + sitio de la iglesia, tal cual. */
 function Home() {
@@ -74,6 +75,7 @@ function App() {
           <Route path="/invitar/:code" element={<Invite />} />
           <Route path="/dashboard/admin" element={<AdminDashboard />} />
           <Route path="/dashboard/pastor" element={<PastorDashboard />} />
+          <Route path="/dashboard/leads" element={<AdminLeads />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </AuthProvider>

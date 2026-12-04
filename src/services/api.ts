@@ -183,4 +183,31 @@ export const api = {
     const res = await fetch(`${API_BASE}/testimonios/${id}/stats`);
     return res.json();
   },
+
+  async getLeads(params?: {
+    status?: string;
+    church_id?: number;
+    date_from?: string;
+    date_to?: string;
+  }) {
+    const searchParams = new URLSearchParams();
+    if (params?.status) searchParams.append('status', params.status);
+    if (params?.church_id) searchParams.append('church_id', params.church_id.toString());
+    if (params?.date_from) searchParams.append('date_from', params.date_from);
+    if (params?.date_to) searchParams.append('date_to', params.date_to);
+
+    const url = `${API_BASE}/leads${searchParams.toString() ? '?' + searchParams.toString() : ''}`;
+    const res = await fetch(url);
+    return res.json();
+  },
+
+  async updateLead(id: number, status: string) {
+    const res = await fetch(`${API_BASE}/leads/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) throw new Error('Error actualizando lead');
+    return res.json();
+  },
 };

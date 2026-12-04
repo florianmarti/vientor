@@ -313,4 +313,47 @@ export var api = {
             });
         });
     },
+    getLeads: function (params) {
+        return __awaiter(this, void 0, void 0, function () {
+            var searchParams, url, res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0:
+                        searchParams = new URLSearchParams();
+                        if (params === null || params === void 0 ? void 0 : params.status)
+                            searchParams.append('status', params.status);
+                        if (params === null || params === void 0 ? void 0 : params.church_id)
+                            searchParams.append('church_id', params.church_id.toString());
+                        if (params === null || params === void 0 ? void 0 : params.date_from)
+                            searchParams.append('date_from', params.date_from);
+                        if (params === null || params === void 0 ? void 0 : params.date_to)
+                            searchParams.append('date_to', params.date_to);
+                        url = "".concat(API_BASE, "/leads").concat(searchParams.toString() ? '?' + searchParams.toString() : '');
+                        return [4 /*yield*/, fetch(url)];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    updateLead: function (id, status) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/leads/").concat(id), {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ status: status }),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error actualizando lead');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
 };
