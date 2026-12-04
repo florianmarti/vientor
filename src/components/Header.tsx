@@ -101,6 +101,22 @@ export const Header: FC = () => {
               <span className="max-w-32 truncate text-sm font-medium text-gray-700">
                 {firstName}
               </span>
+              {user.role === 'admin' && (
+                <Link
+                  to="/dashboard/admin"
+                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Panel Admin
+                </Link>
+              )}
+              {user.role === 'pastor' && (
+                <Link
+                  to="/dashboard/pastor"
+                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Mi Centro
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={handleLogout}
@@ -172,6 +188,24 @@ export const Header: FC = () => {
               <p className="mt-3 px-3 text-sm font-medium text-gray-700">
                 {firstName}
               </p>
+              {user.role === 'admin' && (
+                <Link
+                  to="/dashboard/admin"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Panel Admin
+                </Link>
+              )}
+              {user.role === 'pastor' && (
+                <Link
+                  to="/dashboard/pastor"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  Mi Centro
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {

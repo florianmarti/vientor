@@ -127,4 +127,60 @@ export const api = {
     });
     return res.json();
   },
+
+  async createTestimonio(data: {
+    title: string;
+    description: string;
+    type: string;
+    church_id: number;
+    youtube_url?: string;
+    author_name?: string;
+    thumbnail_url?: string;
+  }) {
+    const res = await fetch(`${API_BASE}/testimonios/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Error creando testimonio');
+    return res.json();
+  },
+
+  async updateTestimonio(id: number, data: {
+    title: string;
+    description: string;
+    type: string;
+    youtube_url?: string;
+    author_name?: string;
+    thumbnail_url?: string;
+  }) {
+    const res = await fetch(`${API_BASE}/testimonios/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Error actualizando testimonio');
+    return res.json();
+  },
+
+  async deleteTestimonio(id: number) {
+    const res = await fetch(`${API_BASE}/testimonios/${id}`, {
+      method: 'DELETE',
+    });
+    if (!res.ok) throw new Error('Error eliminando testimonio');
+    return res.json();
+  },
+
+  async getMyTestimonios(church_id?: number) {
+    const params = new URLSearchParams();
+    if (church_id) params.append('church_id', church_id.toString());
+    const url = `${API_BASE}/testimonios/mine${params.toString() ? '?' + params.toString() : ''}`;
+    const res = await fetch(url);
+    return res.json();
+  },
+
+  async getTestimonioStats(id: number) {
+    const res = await fetch(`${API_BASE}/testimonios/${id}/stats`);
+    return res.json();
+  },
 };

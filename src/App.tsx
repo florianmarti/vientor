@@ -14,6 +14,8 @@ import Feed from './pages/Feed'
 import Invite from './pages/Invite'
 import Login from './pages/Login'
 import Register from './pages/Register'
+import AdminDashboard from './pages/AdminDashboard'
+import PastorDashboard from './pages/PastorDashboard'
 
 /** Home actual: Header + Feed + sitio de la iglesia, tal cual. */
 function Home() {
@@ -70,7 +72,8 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
           <Route path="/invitar/:code" element={<Invite />} />
-          {/* Pendiente: /dashboard no existe todavía (Fase 3). */}
+          <Route path="/dashboard/admin" element={<AdminDashboard />} />
+          <Route path="/dashboard/pastor" element={<PastorDashboard />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </AuthProvider>
