@@ -1,3 +1,4 @@
+// Phase 6D - Gestión de Roles Dinámicos
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Header from '../components/Header';
