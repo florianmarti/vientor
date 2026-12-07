@@ -137,6 +137,12 @@ export const Header: FC = () => {
               >
                 🔍 Buscar
               </Link>
+              <Link
+                to="/profile"
+                className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+              >
+                👤 Mi Perfil
+              </Link>
               <button
                 type="button"
                 onClick={handleLogout}
@@ -248,6 +254,13 @@ export const Header: FC = () => {
                 className="mt-2 block rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700"
               >
                 🔍 Buscar
+              </Link>
+              <Link
+                to="/profile"
+                onClick={closeMenu}
+                className="mt-2 block rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700"
+              >
+                👤 Mi Perfil
               </Link>
               <button
                 type="button"
