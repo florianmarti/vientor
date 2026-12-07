@@ -19,6 +19,7 @@ import PastorDashboard from './pages/PastorDashboard'
 import AdminLeads from './pages/AdminLeads'
 import Community from './pages/Community'
 import UserProfile from './pages/UserProfile'
+import Search from './pages/Search'
 
 /** Home actual: Header + Feed + sitio de la iglesia, tal cual. */
 function Home() {
@@ -80,6 +81,7 @@ function App() {
           <Route path="/dashboard/leads" element={<AdminLeads />} />
           <Route path="/community" element={<Community />} />
           <Route path="/profile/:userId" element={<UserProfile />} />
+          <Route path="/search" element={<Search />} />
           <Route path="*" element={<Home />} />
         </Routes>
       </AuthProvider>
