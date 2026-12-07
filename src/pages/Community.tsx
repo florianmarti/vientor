@@ -29,6 +29,7 @@ export default function Community() {
   const [newPostContent, setNewPostContent] = useState('')
   const [newPostType, setNewPostType] = useState('testimonio')
   const [newPostImage, setNewPostImage] = useState<File | null>(null)
+  // Force rebuild v2
 
   useEffect(() => {
     if (user) {
