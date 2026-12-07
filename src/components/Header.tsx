@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { FC, MouseEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { FiLogOut, FiMenu, FiX } from 'react-icons/fi';
+import { FiMenu, FiX } from 'react-icons/fi';
 import { LeadModal } from './LeadModal';
 import { useAuth } from '../context/AuthContext';
+import UserMenu from './UserMenu';
 
 const NAV_LINKS = [
   { label: 'Feed', to: '/#feed' },
@@ -50,8 +51,6 @@ export const Header: FC = () => {
     navigate('/', { replace: true });
   };
 
-  const firstName = user?.full_name?.split(' ')[0] ?? user?.email;
-
   return (
     <header className="sticky top-0 z-50 bg-white shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
@@ -95,71 +94,24 @@ export const Header: FC = () => {
         </button>
 
         {/* Sesión (escritorio) */}
-        <div className="hidden items-center gap-3 md:flex">
-          {user ? (
+        <div className="hidden items-center gap-4 md:flex">
+          {user && (
             <>
-              <span className="max-w-32 truncate text-sm font-medium text-gray-700">
-                {firstName}
-              </span>
-              {user.role === 'admin' && (
-                <Link
-                  to="/dashboard/admin"
-                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Panel Admin
-                </Link>
-              )}
-              {(user.role === 'admin' || user.role === 'pastor') && (
-                <Link
-                  to="/dashboard/leads"
-                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Leads
-                </Link>
-              )}
-              {user.role === 'pastor' && (
-                <Link
-                  to="/dashboard/pastor"
-                  className="rounded-lg bg-purple-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Mi Centro
-                </Link>
-              )}
               <Link
                 to="/community"
-                className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                className="text-sm font-medium text-gray-700 transition hover:text-indigo-600"
               >
                 Comunidad
               </Link>
               <Link
                 to="/search"
-                className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
+                className="text-sm font-medium text-gray-700 transition hover:text-indigo-600"
               >
                 🔍 Buscar
               </Link>
-              <Link
-                to="/profile"
-                className="rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-indigo-700"
-              >
-                👤 Mi Perfil
-              </Link>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
-              >
-                <FiLogOut className="h-4 w-4" aria-hidden="true" />
-                Cerrar sesión
-              </button>
             </>
-          ) : (
-            <Link
-              to="/login"
-              className="rounded-lg border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
-            >
-              Iniciar sesión
-            </Link>
           )}
+          <UserMenu />
         </div>
 
         {/* Botón menú móvil */}
@@ -211,42 +163,12 @@ export const Header: FC = () => {
           {/* Sesión (móvil) */}
           {user ? (
             <>
-              <p className="mt-3 px-3 text-sm font-medium text-gray-700">
-                {firstName}
-              </p>
-              {user.role === 'admin' && (
-                <Link
-                  to="/dashboard/admin"
-                  onClick={closeMenu}
-                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Panel Admin
-                </Link>
-              )}
-              {(user.role === 'admin' || user.role === 'pastor') && (
-                <Link
-                  to="/dashboard/leads"
-                  onClick={closeMenu}
-                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Leads
-                </Link>
-              )}
-              {user.role === 'pastor' && (
-                <Link
-                  to="/dashboard/pastor"
-                  onClick={closeMenu}
-                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
-                >
-                  Mi Centro
-                </Link>
-              )}
               <Link
                 to="/community"
                 onClick={closeMenu}
                 className="mt-2 block rounded-lg bg-indigo-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-indigo-700"
               >
-                Comunidad
+                🕊️ Comunidad
               </Link>
               <Link
                 to="/search"
@@ -262,6 +184,33 @@ export const Header: FC = () => {
               >
                 👤 Mi Perfil
               </Link>
+              {(user.role === 'admin' || user.role === 'pastor') && (
+                <Link
+                  to="/dashboard/leads"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  📋 Leads
+                </Link>
+              )}
+              {user.role === 'pastor' && (
+                <Link
+                  to="/dashboard/pastor"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  🏘️ Mi Centro
+                </Link>
+              )}
+              {user.role === 'admin' && (
+                <Link
+                  to="/dashboard/admin"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  ⚙️ Panel Admin
+                </Link>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -270,7 +219,6 @@ export const Header: FC = () => {
                 }}
                 className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-gray-200 px-4 py-2 text-sm font-medium text-gray-700 transition hover:border-indigo-300 hover:text-indigo-600"
               >
-                <FiLogOut className="h-4 w-4" aria-hidden="true" />
                 Cerrar sesión
               </button>
             </>
