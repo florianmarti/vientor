@@ -25,6 +25,7 @@ import Search from './pages/Search'
 import MyProfile from './pages/MyProfile'
 
 /** Home actual: Header + Feed + sitio de la iglesia, tal cual. */
+// Phase 6D: Roles Management Added
 function Home() {
   return (
     <div className="App">
