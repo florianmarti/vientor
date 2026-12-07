@@ -215,7 +215,7 @@ export default function Community() {
 
           {/* Feed principal */}
           <main className="community-feed">
-            <h1>Comunidad Viento Recio</h1>
+            <h1>🕊️ Comunidad Viento Recio (v3.1)</h1>
             <p className="feed-description">Comparte tus testimonios, reflexiones y momentos de fe con la comunidad</p>
 
             {loading ? (
