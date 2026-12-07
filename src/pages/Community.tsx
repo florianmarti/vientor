@@ -12,14 +12,10 @@ interface Post {
   tipo: 'testimonio' | 'reflexion' | 'foto' | 'oracion'
   image_url?: string
   created_at: string
-  user?: {
-    full_name: string
-    email: string
-  }
-  _count?: {
-    likes: number
-    comments: number
-  }
+  full_name?: string
+  email?: string
+  likes_count?: number | string
+  comments_count?: number | string
 }
 
 export default function Community() {
@@ -215,7 +211,7 @@ export default function Community() {
 
           {/* Feed principal */}
           <main className="community-feed">
-            <h1>🕊️ Comunidad Viento Recio (v3.1)</h1>
+            <h1>🕊️🕊️ COMUNIDAD VIENTO RECIO - DESPLEGADO CORRECTAMENTE 🕊️🕊️</h1>
             <p className="feed-description">Comparte tus testimonios, reflexiones y momentos de fe con la comunidad</p>
 
             {loading ? (
