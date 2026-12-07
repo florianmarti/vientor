@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import Swal from 'sweetalert2'
 import { useAuth } from '../context/AuthContext'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
@@ -54,7 +55,11 @@ export default function Community() {
     try {
       const token = localStorage.getItem('auth_token')
       if (!token) {
-        alert('Debes iniciar sesión para dar amén')
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sin sesión',
+          text: 'Debes iniciar sesión para dar amén'
+        })
         return
       }
 
@@ -67,14 +72,29 @@ export default function Community() {
 
       const data = await res.json()
       if (data.success) {
-        loadPosts() // Recargar posts para actualizar conteos
+        await Swal.fire({
+          icon: 'success',
+          title: '¡Amén!',
+          text: 'Has dado amén a este post',
+          timer: 1500,
+          showConfirmButton: false
+        })
+        loadPosts()
       } else {
         console.error('Error:', data)
-        alert(`Error: ${data.error || 'No se pudo dar amén'}`)
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: data.error || 'No se pudo dar amén'
+        })
       }
     } catch (err) {
       console.error('Error al dar like:', err)
-      alert('Error de conexión')
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de conexión',
+        text: 'Verifica tu conexión a internet'
+      })
     }
   }
 
@@ -85,7 +105,11 @@ export default function Community() {
     try {
       const token = localStorage.getItem('auth_token')
       if (!token) {
-        alert('Debes iniciar sesión para crear posts')
+        Swal.fire({
+          icon: 'warning',
+          title: 'Sin sesión',
+          text: 'Debes iniciar sesión para crear posts'
+        })
         return
       }
 
@@ -105,17 +129,31 @@ export default function Community() {
       const data = await res.json()
 
       if (data.success) {
-        alert('✅ Post publicado exitosamente')
+        await Swal.fire({
+          icon: 'success',
+          title: '¡Publicado!',
+          text: 'Tu post ha sido publicado exitosamente',
+          timer: 1500,
+          showConfirmButton: false
+        })
         setNewPostContent('')
         setNewPostType('testimonio')
         loadPosts()
       } else {
         console.error('Error en respuesta:', data)
-        alert(`❌ Error: ${data.error || 'No se pudo publicar el post'}`)
+        Swal.fire({
+          icon: 'error',
+          title: 'Error al publicar',
+          text: data.error || 'No se pudo publicar el post'
+        })
       }
     } catch (err) {
       console.error('Error creando post:', err)
-      alert('❌ Error de conexión. Verifica la consola del navegador.')
+      Swal.fire({
+        icon: 'error',
+        title: 'Error de conexión',
+        text: 'No se pudo conectar con el servidor. Verifica tu conexión.'
+      })
     }
   }
 
