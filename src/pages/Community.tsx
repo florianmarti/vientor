@@ -55,7 +55,7 @@ export default function Community() {
     if (!newPostContent.trim() || !user) return
 
     try {
-      const token = localStorage.getItem('token')
+      const token = localStorage.getItem('auth_token')
       if (!token) {
         alert('Debes iniciar sesión para crear posts')
         return
