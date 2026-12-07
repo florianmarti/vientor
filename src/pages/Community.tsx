@@ -55,27 +55,39 @@ export default function Community() {
     if (!newPostContent.trim() || !user) return
 
     try {
+      const token = localStorage.getItem('token')
+      if (!token) {
+        alert('Debes iniciar sesión para crear posts')
+        return
+      }
+
       const res = await fetch('https://viento-recio-api.onrender.com/posts/create', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          Authorization: `Bearer ${localStorage.getItem('token')}`
+          Authorization: `Bearer ${token}`
         },
         body: JSON.stringify({
           content: newPostContent,
           tipo: newPostType,
-          image_url: null // TODO: upload a storage
+          image_url: null
         })
       })
 
       const data = await res.json()
+
       if (data.success) {
+        alert('✅ Post publicado exitosamente')
         setNewPostContent('')
         setNewPostType('testimonio')
         loadPosts()
+      } else {
+        console.error('Error en respuesta:', data)
+        alert(`❌ Error: ${data.error || 'No se pudo publicar el post'}`)
       }
     } catch (err) {
       console.error('Error creando post:', err)
+      alert('❌ Error de conexión. Verifica la consola del navegador.')
     }
   }
 
