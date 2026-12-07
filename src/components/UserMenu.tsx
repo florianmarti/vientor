@@ -112,6 +112,17 @@ export default function UserMenu() {
                   </Link>
                 )}
 
+                {/* Roles (admin, pastor) */}
+                {(user.role === 'admin' || user.role === 'pastor') && (
+                  <Link
+                    to="/dashboard/roles"
+                    onClick={() => setIsOpen(false)}
+                    className="block px-4 py-2 text-sm text-gray-700 transition hover:bg-gray-50"
+                  >
+                    👥 Roles
+                  </Link>
+                )}
+
                 {/* Mi Centro (pastor) */}
                 {user.role === 'pastor' && (
                   <Link

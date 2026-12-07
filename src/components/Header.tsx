@@ -193,6 +193,15 @@ export const Header: FC = () => {
                   📋 Leads
                 </Link>
               )}
+              {(user.role === 'admin' || user.role === 'pastor') && (
+                <Link
+                  to="/dashboard/roles"
+                  onClick={closeMenu}
+                  className="mt-2 block rounded-lg bg-purple-600 px-4 py-2 text-center text-sm font-medium text-white transition hover:bg-purple-700"
+                >
+                  👥 Roles
+                </Link>
+              )}
               {user.role === 'pastor' && (
                 <Link
                   to="/dashboard/pastor"

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Swal from 'sweetalert2'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { api } from '../services/api'
 import Header from '../components/Header'
 import Footer from '../components/Footer'
 import '../styles/Community.css'
@@ -18,6 +19,13 @@ interface ProfileData {
   ciudad?: string
 }
 
+interface RoleOption {
+  id: number
+  name: string
+  slug: string
+  color?: string
+}
+
 export default function MyProfile() {
   const { user } = useAuth()
   const navigate = useNavigate()
@@ -25,12 +33,95 @@ export default function MyProfile() {
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
   const [formData, setFormData] = useState<Partial<ProfileData>>({})
+  // Phase 6D: rol dinámico (badge con color) y cambio de rol si los
+  // permisos lo permiten. Todo depende de GET /users/me/permissions;
+  // si el endpoint aún no existe, el perfil se muestra como antes.
+  const [roleColor, setRoleColor] = useState<string | null>(null)
+  const [roleDisplayName, setRoleDisplayName] = useState<string | null>(null)
+  const [canChangeRole, setCanChangeRole] = useState(false)
+  const [availableRoles, setAvailableRoles] = useState<RoleOption[]>([])
+  const [changingRole, setChangingRole] = useState(false)
 
   useEffect(() => {
     if (user) {
       loadProfile()
+      loadRoleInfo()
     }
   }, [user])
+
+  /** Resuelve el color y el nombre visible del rol actual del usuario. */
+  const loadRoleInfo = async () => {
+    try {
+      const data = await api.getMyPermissions()
+      if (!data || data.success === false) return
+      // El endpoint puede devolver { permissions: {...}, role: {...} }
+      // o el mapa de permisos directamente; se aceptan ambas formas.
+      const perms = data.permissions || data
+      const roleInfo = data.role || null
+      let color: string | null = roleInfo?.color || null
+      let displayName: string | null = roleInfo?.name || null
+      let rolesList: RoleOption[] = Array.isArray(data.roles) ? data.roles : []
+
+      const mayChange =
+        perms['roles.manage'] === true || data.can_change_role === true
+      if (mayChange && rolesList.length === 0) {
+        try {
+          const rolesRes = await api.getRoles()
+          rolesList = rolesRes.roles || rolesRes.data || []
+        } catch {
+          rolesList = []
+        }
+      }
+      if (mayChange) {
+        setCanChangeRole(true)
+        setAvailableRoles(rolesList)
+      }
+
+      // Si el permiso no trajo el rol, buscarlo en la lista por slug/nombre.
+      // Se usa user.role (AuthContext, disponible al instante) y no el
+      // perfil, que todavía puede no haber cargado.
+      if ((!color || !displayName) && rolesList.length > 0 && user?.role) {
+        const match = rolesList.find(
+          (r) => r.slug === user.role || r.name === user.role,
+        )
+        if (match) {
+          color = color || match.color || null
+          displayName = displayName || match.name || null
+        }
+      }
+      if (color) setRoleColor(color)
+      if (displayName) setRoleDisplayName(displayName)
+    } catch (err) {
+      // Endpoint aún no desplegado: el perfil se muestra sin badge de color.
+      console.error('Error cargando permisos:', err)
+    }
+  }
+
+  const handleChangeMyRole = async (roleId: number) => {
+    if (!user || !roleId) return
+    setChangingRole(true)
+    try {
+      await api.updateUserRole(user.id, roleId)
+      await Swal.fire({
+        icon: 'success',
+        title: 'Rol actualizado',
+        timer: 1500,
+        showConfirmButton: false,
+      })
+      setRoleColor(null)
+      setRoleDisplayName(null)
+      loadProfile()
+      loadRoleInfo()
+    } catch (err) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Error',
+        text: 'No se pudo cambiar el rol',
+      })
+    } finally {
+      setChangingRole(false)
+    }
+  }
 
   const loadProfile = async () => {
     try {
@@ -132,7 +223,26 @@ export default function MyProfile() {
               </div>
               <div className="profile-details">
                 <h1>{profile?.full_name}</h1>
-                <p className="profile-role">{profile?.role}</p>
+                {roleColor ? (
+                  <p>
+                    <span
+                      style={{
+                        display: 'inline-block',
+                        background: roleColor,
+                        color: 'white',
+                        padding: '0.25rem 0.75rem',
+                        borderRadius: '999px',
+                        fontSize: '0.85rem',
+                        fontWeight: 600,
+                        textTransform: 'capitalize',
+                      }}
+                    >
+                      {roleDisplayName || profile?.role}
+                    </span>
+                  </p>
+                ) : (
+                  <p className="profile-role">{profile?.role}</p>
+                )}
                 <p className="profile-church">{profile?.iglesia || 'Viento Recio'}</p>
                 {!editing && (
                   <button
@@ -248,6 +358,34 @@ export default function MyProfile() {
               <div style={{ marginBottom: '1rem' }}>
                 <h3>Rol</h3>
                 <p style={{ textTransform: 'capitalize' }}>{profile?.role}</p>
+                {canChangeRole && availableRoles.length > 0 && (
+                  <div style={{ marginTop: '0.5rem' }}>
+                    <label htmlFor="change-my-role">Cambiar mi rol</label>
+                    <select
+                      id="change-my-role"
+                      value={
+                        availableRoles.find(
+                          (r) =>
+                            r.slug === profile?.role ||
+                            r.name === profile?.role,
+                        )?.id ?? ''
+                      }
+                      disabled={changingRole}
+                      onChange={(e) => {
+                        const next = Number(e.target.value)
+                        if (next) handleChangeMyRole(next)
+                      }}
+                      style={{ width: '100%', padding: '0.75rem', border: '1px solid #ddd', borderRadius: '8px' }}
+                    >
+                      <option value="">Elegir rol…</option>
+                      {availableRoles.map((r) => (
+                        <option key={r.id} value={r.id}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
               </div>
 
               {profile?.bio && (

@@ -70,4 +70,34 @@ export declare const api: {
         date_to?: string;
     }): Promise<any>;
     updateLead(id: number, status: string): Promise<any>;
+    createRole(data: {
+        name: string;
+        slug?: string;
+        description?: string;
+        color?: string;
+        permissions: Record<string, boolean>;
+    }): Promise<any>;
+    getRoles(): Promise<any>;
+    getRole(roleId: number): Promise<any>;
+    updateRole(roleId: number, data: {
+        name?: string;
+        description?: string;
+        color?: string;
+        permissions?: Record<string, boolean>;
+    }): Promise<any>;
+    deleteRole(roleId: number): Promise<any>;
+    inviteUser(data: {
+        email: string;
+        role_id: number;
+    }): Promise<any>;
+    verifyInvitation(token: string): Promise<any>;
+    acceptInvitation(token: string, data: {
+        full_name: string;
+        password: string;
+    }): Promise<any>;
+    updateUserRole(userId: number, roleId: number): Promise<any>;
+    getChurchUsers(churchId: number): Promise<any>;
+    removeUserFromChurch(userId: number): Promise<any>;
+    getPermissions(): Promise<any>;
+    getMyPermissions(): Promise<any>;
 };

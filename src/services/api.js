@@ -2,6 +2,17 @@
  * Servicio centralizado de API
  * API_BASE apunta a Render (backend), no Netlify
  */
+var __assign = (this && this.__assign) || function () {
+    __assign = Object.assign || function(t) {
+        for (var s, i = 1, n = arguments.length; i < n; i++) {
+            s = arguments[i];
+            for (var p in s) if (Object.prototype.hasOwnProperty.call(s, p))
+                t[p] = s[p];
+        }
+        return t;
+    };
+    return __assign.apply(this, arguments);
+};
 var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
     function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
     return new (P || (P = Promise))(function (resolve, reject) {
@@ -39,6 +50,20 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
     }
 };
 var API_BASE = 'https://viento-recio-api.onrender.com';
+/** Token guardado por AuthContext tras el login (clave 'auth_token'). */
+function getAuthToken() {
+    try {
+        return localStorage.getItem('auth_token');
+    }
+    catch (_a) {
+        return null;
+    }
+}
+/** Header Authorization para los endpoints de roles/usuarios (Phase 6D). */
+function authHeaders() {
+    var token = getAuthToken();
+    return token ? { Authorization: "Bearer ".concat(token) } : {};
+}
 export var api = {
     login: function (data) {
         return __awaiter(this, void 0, void 0, function () {
@@ -351,6 +376,226 @@ export var api = {
                         res = _a.sent();
                         if (!res.ok)
                             throw new Error('Error actualizando lead');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    // --- Phase 6D: Roles dinámicos (todos con token, ver authHeaders) ---
+    createRole: function (data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/roles/create"), {
+                            method: 'POST',
+                            headers: __assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error creando rol');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    getRoles: function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/roles"), {
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    getRole: function (roleId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/roles/").concat(roleId), {
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    updateRole: function (roleId, data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/roles/").concat(roleId), {
+                            method: 'PUT',
+                            headers: __assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error actualizando rol');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    deleteRole: function (roleId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/roles/").concat(roleId), {
+                            method: 'DELETE',
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error eliminando rol');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    inviteUser: function (data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/users/invite"), {
+                            method: 'POST',
+                            headers: __assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error enviando invitación');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    verifyInvitation: function (token) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/invitations/").concat(encodeURIComponent(token)))];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    acceptInvitation: function (token, data) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/invitations/").concat(encodeURIComponent(token), "/accept"), {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(data),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error aceptando invitación');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    updateUserRole: function (userId, roleId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/users/").concat(userId, "/role"), {
+                            method: 'PUT',
+                            headers: __assign({ 'Content-Type': 'application/json' }, authHeaders()),
+                            body: JSON.stringify({ role_id: roleId }),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error cambiando rol');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    getChurchUsers: function (churchId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/churches/").concat(churchId, "/users"), {
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    removeUserFromChurch: function (userId) {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/users/").concat(userId, "/role"), {
+                            method: 'DELETE',
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        if (!res.ok)
+                            throw new Error('Error removiendo usuario');
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    getPermissions: function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/permissions"), {
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
+                        return [2 /*return*/, res.json()];
+                }
+            });
+        });
+    },
+    getMyPermissions: function () {
+        return __awaiter(this, void 0, void 0, function () {
+            var res;
+            return __generator(this, function (_a) {
+                switch (_a.label) {
+                    case 0: return [4 /*yield*/, fetch("".concat(API_BASE, "/users/me/permissions"), {
+                            headers: __assign({}, authHeaders()),
+                        })];
+                    case 1:
+                        res = _a.sent();
                         return [2 /*return*/, res.json()];
                 }
             });

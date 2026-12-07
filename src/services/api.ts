@@ -5,6 +5,21 @@
 
 const API_BASE = 'https://viento-recio-api.onrender.com';
 
+/** Token guardado por AuthContext tras el login (clave 'auth_token'). */
+function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem('auth_token');
+  } catch {
+    return null;
+  }
+}
+
+/** Header Authorization para los endpoints de roles/usuarios (Phase 6D). */
+function authHeaders(): Record<string, string> {
+  const token = getAuthToken();
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export const api = {
   async login(data: { email: string; password: string }) {
     const res = await fetch(`${API_BASE}/auth-login`, {
@@ -208,6 +223,135 @@ export const api = {
       body: JSON.stringify({ status }),
     });
     if (!res.ok) throw new Error('Error actualizando lead');
+    return res.json();
+  },
+
+  // --- Phase 6D: Roles dinámicos (todos con token, ver authHeaders) ---
+
+  async createRole(data: {
+    name: string;
+    slug?: string;
+    description?: string;
+    color?: string;
+    permissions: Record<string, boolean>;
+  }) {
+    const res = await fetch(`${API_BASE}/roles/create`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Error creando rol');
+    return res.json();
+  },
+
+  async getRoles() {
+    const res = await fetch(`${API_BASE}/roles`, {
+      headers: { ...authHeaders() },
+    });
+    return res.json();
+  },
+
+  async getRole(roleId: number) {
+    const res = await fetch(`${API_BASE}/roles/${roleId}`, {
+      headers: { ...authHeaders() },
+    });
+    return res.json();
+  },
+
+  async updateRole(
+    roleId: number,
+    data: {
+      name?: string;
+      description?: string;
+      color?: string;
+      permissions?: Record<string, boolean>;
+    },
+  ) {
+    const res = await fetch(`${API_BASE}/roles/${roleId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Error actualizando rol');
+    return res.json();
+  },
+
+  async deleteRole(roleId: number) {
+    const res = await fetch(`${API_BASE}/roles/${roleId}`, {
+      method: 'DELETE',
+      headers: { ...authHeaders() },
+    });
+    if (!res.ok) throw new Error('Error eliminando rol');
+    return res.json();
+  },
+
+  async inviteUser(data: { email: string; role_id: number }) {
+    const res = await fetch(`${API_BASE}/users/invite`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify(data),
+    });
+    if (!res.ok) throw new Error('Error enviando invitación');
+    return res.json();
+  },
+
+  async verifyInvitation(token: string) {
+    const res = await fetch(
+      `${API_BASE}/invitations/${encodeURIComponent(token)}`,
+    );
+    return res.json();
+  },
+
+  async acceptInvitation(token: string, data: { full_name: string; password: string }) {
+    const res = await fetch(
+      `${API_BASE}/invitations/${encodeURIComponent(token)}/accept`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      },
+    );
+    if (!res.ok) throw new Error('Error aceptando invitación');
+    return res.json();
+  },
+
+  async updateUserRole(userId: number, roleId: number) {
+    const res = await fetch(`${API_BASE}/users/${userId}/role`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', ...authHeaders() },
+      body: JSON.stringify({ role_id: roleId }),
+    });
+    if (!res.ok) throw new Error('Error cambiando rol');
+    return res.json();
+  },
+
+  async getChurchUsers(churchId: number) {
+    const res = await fetch(`${API_BASE}/churches/${churchId}/users`, {
+      headers: { ...authHeaders() },
+    });
+    return res.json();
+  },
+
+  async removeUserFromChurch(userId: number) {
+    const res = await fetch(`${API_BASE}/users/${userId}/role`, {
+      method: 'DELETE',
+      headers: { ...authHeaders() },
+    });
+    if (!res.ok) throw new Error('Error removiendo usuario');
+    return res.json();
+  },
+
+  async getPermissions() {
+    const res = await fetch(`${API_BASE}/permissions`, {
+      headers: { ...authHeaders() },
+    });
+    return res.json();
+  },
+
+  async getMyPermissions() {
+    const res = await fetch(`${API_BASE}/users/me/permissions`, {
+      headers: { ...authHeaders() },
+    });
     return res.json();
   },
 };

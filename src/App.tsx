@@ -17,6 +17,8 @@ import Register from './pages/Register'
 import AdminDashboard from './pages/AdminDashboard'
 import PastorDashboard from './pages/PastorDashboard'
 import AdminLeads from './pages/AdminLeads'
+import RolesManagement from './pages/RolesManagement'
+import AcceptInvite from './pages/AcceptInvite'
 import Community from './pages/Community'
 import UserProfile from './pages/UserProfile'
 import Search from './pages/Search'
@@ -80,6 +82,8 @@ function App() {
           <Route path="/dashboard/admin" element={<AdminDashboard />} />
           <Route path="/dashboard/pastor" element={<PastorDashboard />} />
           <Route path="/dashboard/leads" element={<AdminLeads />} />
+          <Route path="/dashboard/roles" element={<RolesManagement />} />
+          <Route path="/accept-invite" element={<AcceptInvite />} />
           <Route path="/community" element={<Community />} />
           <Route path="/profile/:userId" element={<UserProfile />} />
           <Route path="/profile" element={<MyProfile />} />
