@@ -50,6 +50,34 @@ export default function Community() {
     }
   }
 
+  const handleLike = async (postId: number) => {
+    try {
+      const token = localStorage.getItem('auth_token')
+      if (!token) {
+        alert('Debes iniciar sesión para dar amén')
+        return
+      }
+
+      const res = await fetch(`https://viento-recio-api.onrender.com/posts/${postId}/like`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      })
+
+      const data = await res.json()
+      if (data.success) {
+        loadPosts() // Recargar posts para actualizar conteos
+      } else {
+        console.error('Error:', data)
+        alert(`Error: ${data.error || 'No se pudo dar amén'}`)
+      }
+    } catch (err) {
+      console.error('Error al dar like:', err)
+      alert('Error de conexión')
+    }
+  }
+
   const handleCreatePost = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!newPostContent.trim() || !user) return
@@ -165,10 +193,10 @@ export default function Community() {
                     <div className="post-header">
                       <div className="post-author">
                         <div className="avatar">
-                          {post.user?.full_name?.charAt(0).toUpperCase() || '👤'}
+                          {post.full_name?.charAt(0).toUpperCase() || '👤'}
                         </div>
                         <div>
-                          <h4>{post.user?.full_name || 'Anónimo'}</h4>
+                          <h4>{post.full_name || 'Anónimo'}</h4>
                           <span className="post-type">
                             {post.tipo === 'testimonio' && '📖'}
                             {post.tipo === 'reflexion' && '💭'}
@@ -194,11 +222,14 @@ export default function Community() {
 
                     {/* Interacción */}
                     <div className="post-actions">
-                      <button className="action-btn">
-                        🙏 Amén ({post._count?.likes || 0})
+                      <button
+                        className="action-btn"
+                        onClick={() => handleLike(post.id)}
+                      >
+                        🙏 Amén ({post.likes_count || 0})
                       </button>
                       <button className="action-btn">
-                        💬 Comentar ({post._count?.comments || 0})
+                        💬 Comentar ({post.comments_count || 0})
                       </button>
                       <button className="action-btn">📤 Compartir</button>
                     </div>
